@@ -131,7 +131,7 @@ El archivo `test-app/test-app/data/questions.json` contiene un objeto `categorie
 }
 ```
 
-El campo `answer` es un índice de base cero en `options` (por ejemplo, `0` identifica la primera opción). Para ampliar el cuestionario, añade categorías o preguntas siguiendo esta estructura y conserva índices de respuesta válidos. La aplicación compara ese índice con el índice de la opción seleccionada por el usuario. Las preguntas se barajan al comenzar cada partida; las opciones mantienen el orden definido en el JSON.
+El campo `answer` es un índice de base cero en `options` (por ejemplo, `0` identifica la primera opción). Para ampliar el cuestionario, añade categorías o preguntas siguiendo esta estructura y conserva índices de respuesta válidos. La aplicación compara ese índice con el índice de la opción seleccionada por el usuario. Al elegir una cantidad menor que el total, la aplicación toma primero esa cantidad inicial de preguntas del arreglo definido en el JSON y después las baraja; por tanto, no selecciona aleatoriamente un subconjunto de todas las preguntas. Las opciones mantienen el orden definido en el JSON.
 
 ## Configuración
 
