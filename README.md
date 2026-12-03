@@ -31,13 +31,21 @@ Aplicación interactiva de preguntas de opción múltiple para terminal, pensada
 
 ## Instalación
 
-El paquete de la aplicación está en `test-app/test-app`. Desde la raíz de este repositorio:
+La aplicación vive en `test-app/test-app/`. Si aún no tienes el repositorio, clónalo y entra en el directorio que contiene `package.json`:
 
 ```bash
+git clone https://github.com/tpoepam/test-app.git
 cd test-app/test-app
 ```
 
-No se declaran dependencias de terceros en `package.json`; la aplicación utiliza módulos integrados de Node.js. Por tanto, no es necesario instalar paquetes adicionales. Para una instalación de dependencias reproducible si se incorporan dependencias en el futuro, puede usarse `npm install`.
+Comprueba que Node.js cumple el requisito declarado por el paquete:
+
+```bash
+node --version
+npm --version
+```
+
+Se requiere Node.js **18.0.0 o superior**. No hay variables de entorno ni archivos de configuración adicionales. `package.json` no declara dependencias npm de terceros; el programa usa módulos incluidos con Node.js, así que no hace falta instalar paquetes para ejecutar la versión actual. Si se añaden dependencias en el futuro, instálalas desde este directorio con `npm install`.
 
 ## Uso
 
@@ -72,7 +80,7 @@ How many questions?
 Your choice (enter number): 2
 ```
 
-A continuación, el programa solicita que se pulse Enter para continuar y presenta las preguntas una por una. Al terminar, muestra la puntuación y pregunta si se desea jugar otra vez (`y` para sí).
+A continuación, el programa solicita que se pulse Enter para continuar y presenta las preguntas una por una. Al terminar, muestra la puntuación y pregunta si se desea jugar otra vez. La confirmación acepta cualquier respuesta cuyo primer carácter sea `y` (por ejemplo, `y` o `yes`); cualquier otra respuesta finaliza el programa.
 
 Las categorías y cantidades disponibles actualmente son:
 
@@ -82,7 +90,7 @@ Las categorías y cantidades disponibles actualmente son:
 | Node.js Fundamentals | 5 |
 | General Programming | 5 |
 
-La aplicación presenta todas las preguntas de la categoría por defecto y ofrece opciones de 3 o 5 preguntas cuando hay suficientes. Al finalizar muestra el resultado y las respuestas incorrectas para repaso.
+La aplicación presenta todas las preguntas de la categoría por defecto y ofrece opciones de 3 o 5 preguntas cuando hay suficientes. Al finalizar muestra el resultado, un mensaje según el porcentaje obtenido y las respuestas incorrectas para repaso. Si se elige una cantidad menor que el total, se toman las primeras N preguntas del arreglo JSON y luego se baraja ese subconjunto; no se elige un subconjunto aleatorio de toda la categoría. Las opciones de respuesta conservan el orden definido en el archivo.
 
 ## Estructura del proyecto
 
@@ -111,7 +119,29 @@ La aplicación presenta todas las preguntas de la categoría por defecto y ofrec
 
 ## Preguntas y categorías
 
-El archivo `test-app/test-app/data/questions.json` contiene un objeto `categories`. Cada categoría tiene un nombre y una lista de preguntas; cada pregunta contiene `question`, `options`, `answer` y, opcionalmente, `explanation`. El campo `answer` es un índice de base cero en `options` (por ejemplo, `0` identifica la primera opción). Para ampliar el cuestionario, añade entradas siguiendo esta estructura y conserva índices de respuesta válidos. La aplicación compara ese índice con el índice de la opción seleccionada por el usuario.
+El archivo `test-app/test-app/data/questions.json` contiene un objeto `categories`. Cada categoría tiene un nombre y una lista de preguntas; cada pregunta contiene `question`, `options`, `answer` y, opcionalmente, `explanation`. El campo `answer` es un índice de base cero en `options` (por ejemplo, `0` identifica la primera opción). La entrada del usuario se presenta como una opción numerada desde 1, y `select()` la convierte al índice base cero para compararla con `answer`. Para ampliar el cuestionario, añade entradas siguiendo esta estructura y conserva índices de respuesta válidos.
+
+Ejemplo del formato de una categoría y una pregunta:
+
+```json
+{
+  "categories": {
+    "sample": {
+      "name": "Sample Category",
+      "questions": [
+        {
+          "question": "Which option is correct?",
+          "options": ["First", "Second"],
+          "answer": 1,
+          "explanation": "The second option is correct."
+        }
+      ]
+    }
+  }
+}
+```
+
+La aplicación presupone que el JSON está bien formado, que las categorías tienen preguntas y que cada índice de respuesta es válido; actualmente no valida este esquema antes de iniciar el cuestionario.
 
 ## Configuración
 
@@ -126,6 +156,14 @@ npm test
 ```
 
 Ejecuta `node --test` desde `test-app/test-app`. No se encontraron archivos de pruebas en la estructura disponible, así que el repositorio no documenta actualmente casos de prueba propios.
+
+## Detalles técnicos y extensibilidad
+
+- **Flujo de aplicación:** `index.js` calcula la ruta a las preguntas relativa al módulo (compatible con ES modules), carga el JSON de forma asíncrona y administra la selección de categoría, el número de preguntas y el ciclo de repetición. Los errores de carga o ejecución se muestran en la terminal y hacen que el proceso termine con código de error.
+- **Entrada desacoplada:** `src/input.js` adapta `node:readline` a promesas y ofrece helpers reutilizables para selección, confirmación y pausa. La selección repite la pregunta hasta recibir un número dentro del rango.
+- **Lógica de dominio:** la clase `Quiz` en `src/quiz.js` mantiene estado de la ronda, respuestas, puntuación y progreso. Baraja una copia de las preguntas con Fisher–Yates, por lo que no muta el arreglo original.
+- **Presentación:** `src/colors.js` implementa estilos con secuencias ANSI y no requiere una biblioteca de colores externa.
+- **Puntos de extensión:** añade contenido en `data/questions.json`; modifica el flujo o las cantidades disponibles en `index.js`; cambia puntuación, orden o resultados en `src/quiz.js`; y adapta la interacción o el formato en `src/input.js` y `src/colors.js`. Para uso más robusto, una mejora importante sería validar el esquema y los datos antes de mostrar los menús.
 
 ## Tecnologías y dependencias
 
