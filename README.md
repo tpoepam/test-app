@@ -1,6 +1,8 @@
 # Quiz CLI
 
-Aplicación interactiva de preguntas de opción múltiple para terminal, pensada para practicar conceptos de JavaScript, Node.js y programación general. El proyecto también ilustra conceptos básicos de JavaScript moderno y Node.js, como ES modules, programación asíncrona, operaciones con archivos, entrada por consola y programación orientada a objetos.
+Quiz CLI es una aplicación educativa interactiva de preguntas de opción múltiple que se ejecuta en una terminal. El usuario elige una categoría, responde preguntas numeradas y recibe una puntuación, comentarios y una revisión de sus respuestas incorrectas. El banco de preguntas incluido abarca fundamentos de JavaScript, Node.js y programación general.
+
+La aplicación separa el contenido (JSON) del flujo de ejecución y utiliza módulos ES de JavaScript y APIs integradas de Node.js. Además de ser un pequeño juego de consola, sirve como ejemplo de `async`/`await`, promesas, lectura de archivos, `readline`, clases, métodos de arreglos y manejo de errores. No es un servidor web ni expone endpoints HTTP: toda la interacción ocurre mediante entrada y salida estándar.
 
 ## Tabla de contenidos
 
