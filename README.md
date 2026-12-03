@@ -13,6 +13,7 @@ La aplicación separa el contenido (JSON) del flujo de ejecución y utiliza mód
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Cómo funciona](#cómo-funciona)
 - [Preguntas y categorías](#preguntas-y-categorías)
+- [Arquitectura y extensibilidad](#arquitectura-y-extensibilidad)
 - [Pruebas](#pruebas)
 - [Tecnologías y dependencias](#tecnologías-y-dependencias)
 - [Licencia](#licencia)
@@ -29,7 +30,7 @@ La aplicación separa el contenido (JSON) del flujo de ejecución y utiliza mód
 
 - Node.js **18.0.0 o superior** (requisito declarado en `package.json`).
 - npm, incluido normalmente con Node.js, para ejecutar los scripts del proyecto.
-- Una terminal interactiva para responder a las preguntas.
+- Una terminal interactiva para responder a las preguntas; se usa `process.stdin` y `process.stdout` mediante `node:readline`.
 
 ## Instalación
 
@@ -46,7 +47,14 @@ git clone https://github.com/tpoepam/test-app.git
 cd test-app/test-app
 ```
 
-La aplicación no declara dependencias npm de terceros: solo utiliza módulos integrados de Node.js. No es necesario instalar paquetes para ejecutarla. No se requieren variables de entorno ni configuración adicional; el cuestionario se mantiene en `data/questions.json`.
+Comprueba las versiones disponibles (Node.js 18 o posterior es obligatorio):
+
+```bash
+node --version
+npm --version
+```
+
+No hay dependencias npm de terceros ni un archivo `package-lock.json` en el proyecto. La ejecución usa exclusivamente módulos incluidos con Node.js, así que no hace falta ejecutar `npm install`. No hay archivos `.env` ni variables de entorno requeridas. El único archivo de configuración/contenido es `data/questions.json`; las rutas a ese archivo se resuelven respecto a `index.js`, no al directorio desde el que se inicia el proceso.
 
 ## Uso
 
@@ -81,7 +89,9 @@ How many questions?
 Your choice (enter number): 2
 ```
 
-A continuación, el programa solicita que se pulse Enter para continuar y presenta las preguntas una por una. Al terminar, muestra la puntuación y pregunta si se desea jugar otra vez (`y` para sí).
+A continuación, el programa solicita que se pulse Enter para continuar y presenta las preguntas una por una. Introduce el número de la opción; una entrada no numérica o fuera del rango vuelve a mostrar la solicitud. Tras cada respuesta se informa si fue correcta, se muestra la respuesta correcta cuando corresponda y se presenta la explicación si existe. Al terminar, muestra la puntuación, la valoración y la revisión de errores, y pregunta si se desea jugar otra vez (`y` para sí). En la confirmación, solo una respuesta cuyo primer carácter sea `y` (sin distinguir mayúsculas) se interpreta como sí; cualquier otra respuesta termina.
+
+No existe una API HTTP, endpoint ni modo no interactivo en la implementación actual. El programa requiere una terminal conectada y una persona que responda a los prompts.
 
 Las categorías y cantidades disponibles actualmente son:
 
