@@ -31,13 +31,20 @@ Aplicación interactiva de preguntas de opción múltiple para terminal, pensada
 
 ## Instalación
 
-El paquete de la aplicación está en `test-app/test-app`. Desde la raíz de este repositorio:
+### Requisitos previos
+
+- Node.js **18.0.0 o superior**.
+- npm (incluido normalmente con Node.js).
+- Una terminal interactiva compatible con entrada estándar y secuencias ANSI.
+
+### Clonar y preparar
 
 ```bash
+git clone https://github.com/tpoepam/test-app.git
 cd test-app/test-app
 ```
 
-No se declaran dependencias de terceros en `package.json`; la aplicación utiliza módulos integrados de Node.js. Por tanto, no es necesario ejecutar `npm install` para usar la versión actual.
+La aplicación no declara dependencias npm de terceros: solo utiliza módulos integrados de Node.js. No es necesario instalar paquetes para ejecutarla. No se requieren variables de entorno ni configuración adicional; el cuestionario se mantiene en `data/questions.json`.
 
 ## Uso
 
