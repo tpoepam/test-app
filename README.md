@@ -31,13 +31,20 @@ Aplicación interactiva de preguntas de opción múltiple para terminal, pensada
 
 ## Instalación
 
-El paquete de la aplicación está en `test-app/test-app`. Desde la raíz de este repositorio:
+### Requisitos previos
+
+- Node.js **18.0.0 o superior**.
+- npm (incluido normalmente con Node.js).
+- Una terminal interactiva compatible con entrada estándar y secuencias ANSI.
+
+### Clonar y preparar
 
 ```bash
+git clone https://github.com/tpoepam/test-app.git
 cd test-app/test-app
 ```
 
-No se declaran dependencias de terceros en `package.json`; la aplicación utiliza módulos integrados de Node.js. Por tanto, no es necesario ejecutar `npm install` para usar la versión actual.
+La aplicación no declara dependencias npm de terceros: solo utiliza módulos integrados de Node.js. No es necesario instalar paquetes para ejecutarla. No se requieren variables de entorno ni configuración adicional; el cuestionario se mantiene en `data/questions.json`.
 
 ## Uso
 
@@ -103,11 +110,20 @@ La aplicación presenta todas las preguntas de la categoría por defecto y ofrec
 
 ## Cómo funciona
 
-1. `index.js` carga `data/questions.json` con `node:fs/promises` y muestra el menú de categorías.
-2. `src/input.js` gestiona los prompts de consola con el módulo integrado `node:readline`.
-3. `src/quiz.js` crea una instancia de `Quiz`, baraja las preguntas, valida las respuestas seleccionadas y mantiene el progreso y la puntuación.
-4. La aplicación muestra el resultado final, las respuestas erróneas y sus respuestas correctas, y pregunta si se desea jugar otra vez.
-5. `src/colors.js` aplica estilos mediante secuencias ANSI. No se utiliza ninguna biblioteca de color externa.
+1. `index.js` resuelve la ruta de `data/questions.json` desde la ubicación del módulo, la lee asíncronamente y analiza el JSON, de modo que la ejecución no depende del directorio actual.
+2. El flujo principal permite elegir categoría y cantidad, controla el ciclo del juego y captura errores para mostrarlos antes de terminar con estado de salida no exitoso.
+3. `src/input.js` encapsula la interfaz integrada `node:readline` en helpers basados en promesas para selección, confirmación y espera de Enter.
+4. `src/quiz.js` implementa la clase `Quiz`, que conserva el estado (índice, puntuación y respuestas), calcula el progreso y procesa una respuesta por pregunta. Baraja una copia de las preguntas usando Fisher–Yates.
+5. Al final se calcula el porcentaje, se muestra una valoración según umbrales y se revisan las respuestas incorrectas.
+6. `src/colors.js` centraliza estilos mediante secuencias ANSI; no se necesita una biblioteca externa.
+
+### Detalles para ampliaciones
+
+- **Contenido desacoplado:** añade preguntas y categorías en `data/questions.json` sin modificar el flujo del CLI, siempre que respeten el formato esperado.
+- **Esquema:** `categories` es un objeto de categorías con `name` y `questions`. Cada pregunta requiere `question`, `options` y `answer`; `explanation` es opcional. `answer` debe ser un índice entero base cero dentro de `options`.
+- **Selección:** para las modalidades de 3 o 5 preguntas, el código toma primero un prefijo (`slice`) del arreglo JSON y después baraja ese subconjunto. No selecciona aleatoriamente entre todas las preguntas. El orden de opciones se mantiene.
+- **Separación de responsabilidades:** `Quiz` combina estado de negocio con interacción y presentación del terminal. Para probar o reutilizar la lógica fuera del CLI, sería conveniente separar el motor del cuestionario de los efectos de consola/entrada.
+- **Validación y pruebas:** el cargador analiza el JSON pero no valida el esquema ni que las categorías/preguntas estén completas. El repositorio no incluye pruebas propias; añadir validación de datos y pruebas unitarias permitiría ampliar el banco con mayor seguridad.
 
 ## Preguntas y categorías
 
@@ -145,14 +161,15 @@ El proyecto declara este script:
 npm test
 ```
 
-Ejecuta `node --test` desde `test-app/test-app`. No se encontraron archivos de pruebas en la estructura disponible, así que el repositorio no documenta actualmente casos de prueba propios.
+El comando invoca `node --test` desde `test-app/test-app`. El repositorio no incluye actualmente archivos de prueba, por lo que no hay casos propios documentados para validar la lógica del cuestionario.
 
 ## Tecnologías y dependencias
 
 - JavaScript con módulos ES (`"type": "module"`).
 - Node.js y sus módulos integrados: `node:fs/promises`, `node:path`, `node:url` y `node:readline`.
 - No hay dependencias npm de terceros declaradas.
-- Scripts npm: `start` y `test`.
+- Scripts npm: `start` (`node index.js`) y `test` (`node --test`).
+- `package.json` declara la licencia MIT y Node.js `>=18.0.0`.
 
 ## Licencia
 
