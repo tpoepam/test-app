@@ -161,14 +161,15 @@ El proyecto declara este script:
 npm test
 ```
 
-Ejecuta `node --test` desde `test-app/test-app`. No se encontraron archivos de pruebas en la estructura disponible, así que el repositorio no documenta actualmente casos de prueba propios.
+El comando invoca `node --test` desde `test-app/test-app`. El repositorio no incluye actualmente archivos de prueba, por lo que no hay casos propios documentados para validar la lógica del cuestionario.
 
 ## Tecnologías y dependencias
 
 - JavaScript con módulos ES (`"type": "module"`).
 - Node.js y sus módulos integrados: `node:fs/promises`, `node:path`, `node:url` y `node:readline`.
 - No hay dependencias npm de terceros declaradas.
-- Scripts npm: `start` y `test`.
+- Scripts npm: `start` (`node index.js`) y `test` (`node --test`).
+- `package.json` declara la licencia MIT y Node.js `>=18.0.0`.
 
 ## Licencia
 
